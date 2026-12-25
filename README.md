@@ -54,6 +54,13 @@ bundle exec jekyll serve
 
 启动后访问 http://localhost:4000/docs-tutorial/ 。站点路径、搜索和导航配置见 [_config.yml](./_config.yml)。
 
+国内网络如果访问 RubyGems 较慢，可以只在本机改用镜像，不要把镜像地址写进仓库，否则 GitHub CI 可能无法安装依赖：
+
+```bash
+bundle config set --local mirror.https://rubygems.org https://gems.ruby-china.com
+bundle install
+```
+
 ## 项目结构
 
 ```text
