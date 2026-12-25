@@ -1,15 +1,13 @@
 ---
-title: pdf打印模板
-
-parent: 两种打印模板docx和pdf
-
+title: PDF 打印模板
+parent: 两种打印模板
 nav_order: 2
 ---
-> 上一次更新 12月16日，2025
-> Alex
 
-# PDF 打印模板参考
+# PDF 打印模板
 {: .no_toc }
+
+PDF 打印模板本质上是一份带 Freemarker 变量的 HTML。系统读取 `.ftl` 后渲染页面，再输出 PDF。本章给出编写规范、常用样式和变量写法。
 
 ## 目录
 {: .no_toc .text-delta }
@@ -19,128 +17,114 @@ nav_order: 2
 
 ## 核心流程
 
-制作 PDF 打印模板本质上只需三步：
+1. **编写 HTML**：先做出静态页面，把标题、表格和签字栏排好。
+2. **插入变量**：把需要动态填充的位置改成 `${变量名}` 或 Freemarker 标签。
+3. **保存为 ftl**：将 `.html` 另存为 `.ftl`，编码使用 UTF-8，然后上传。
 
-1. **制作 HTML**：编写一个静态的 HTML 页面，调整好样式。
-2. **插入变量**：使用 Freemarker 语法将动态数据替换进 HTML 中。
-3. **修改后缀**：将 `.html` 文件后缀修改为 `.ftl` 并上传。
+可先下载示例模板对照阅读：[境外专家短期来访审批表.ftl]({{ '/assets/resources/expert-approval.ftl' | relative_url }})。
 
----
+## HTML 编写规范
 
-## 第一部分：HTML 编写规范（硬性要求）
+PDF 渲染环境和普通浏览器不同。下面这些规则不遵守时，常见结果是中文乱码、样式丢失或图片不显示。
 
-由于 PDF 渲染引擎的特殊性，编写 HTML 时必须遵守以下规则，否则会导致乱码或样式丢失。
+### 样式必须内联
 
-### 样式内联
+系统只接收一个 `.ftl` 文件，不能再引用外部 CSS。
 
-由于只能上传一个 `.ftl` 文件，**不能引用外部 CSS 文件**。
+- 把样式写在 `<head>` 的 `<style>` 中
+- 或直接写在元素的 `style` 属性中
 
-* 所有样式必须写在 `<head>` 中的 `<style>` 标签内。
-* 或者直接写在 HTML 元素的 `style` 属性中。
+### 必须指定中文字体
 
-### 中文字体必须指定
+渲染引擎默认不保证中文可用。所有可能出现中文的元素都要指定字体。CSS 中不要写“宋体”这类中文名称，改用英文 family 名。
 
-渲染引擎默认不支持中文，**必须为所有可能出现中文的元素指定字体**。
+| 字体 | CSS `font-family` |
+| :--- | :--- |
+| 宋体 | `SimSun` |
+| 新宋体 | `NSimSun`（推荐） |
+| 黑体 | `SimHei` |
+| 仿宋 | `FangSong` |
+| 楷体 | `KaiTi` |
 
-> **注意**：CSS 中不能写中文名称（如 `宋体`），必须使用对应的英文代码。
-
-| 字体   | CSS 代码 (font-family) |
-| :----- | :--------------------- |
-| 宋体   | `SimSun`               |
-| 新宋体 | `NSimSun` (推荐)       |
-| 黑体   | `SimHei`               |
-| 仿宋   | `FangSong`             |
-| 楷体   | `KaiTi`                |
-
-**建议做法**：直接在 body 中定义全局字体。
+建议直接在 `body` 上设置全局字体：
 
 ```css
 body { font-family: SimHei; }
 ```
 
-### 单位使用 pt 而非 px
+### 印刷尺寸使用 pt
 
-* **px (像素)**：屏幕显示单位。
-* **pt (磅)**：印刷行业单位（1pt = 1/72英寸）。
-* **建议**：字体大小、缩进、边距均使用 `pt`，以保证打印效果与预期一致。
+- `px` 是屏幕单位
+- `pt` 是印刷单位，`1pt = 1/72` 英寸
 
-| 字号 | 磅 (pt) | 字号 | 磅 (pt) |
-| :--- | :------ | :--- | :------ |
-| 初号 | 42      | 小三 | 15      |
-| 小初 | 36      | 四号 | 14      |
-| 一号 | 26      | 小四 | 12      |
-| 小一 | 24      | 五号 | 10.5    |
-| 二号 | 22      | 小五 | 9       |
-| 小二 | 18      | 六号 | 7.5     |
-| 三号 | 16      |      |         |
+字体、缩进和边距建议使用 `pt`，这样打印结果更接近预期。
 
-### 图片处理 (Base64)
+| 字号 | 磅值 | 字号 | 磅值 |
+| :--- | :--- | :--- | :--- |
+| 初号 | 42 | 小三 | 15 |
+| 小初 | 36 | 四号 | 14 |
+| 一号 | 26 | 小四 | 12 |
+| 小一 | 24 | 五号 | 10.5 |
+| 二号 | 22 | 小五 | 9 |
+| 小二 | 18 | 六号 | 7.5 |
+| 三号 | 16 |  |  |
 
-由于无法引用外部图片文件，所有图片（如 Logo、水印）必须转换为 **Base64 编码** 直接写入 HTML。
+### 图片使用 Base64
 
-* 图片大小建议不超过 300KB。
-* [在线图片转 Base64 工具](https://www.sojson.com/image2base64.html)
+模板不能引用外部图片路径。Logo、示意图都要转成 Base64 后写入 HTML。
+
+- 单张图片建议不超过 300KB
+- 可使用 [在线图片转 Base64 工具](https://www.sojson.com/image2base64.html)
 
 ```html
-<!-- 示例 -->
-<img src="data:image/jpg;base64,/9j/4QMZR..." />
+<img src="data:image/jpeg;base64,/9j/4QMZR..." alt="示意图" />
 ```
 
-### 禁用特殊转义字符
+### 慎用 & 转义字符
 
-尽量避免使用 `&nbsp;` 等以 `&` 开头的转义字符，引擎可能会将其误判为变量。
+Freemarker 可能把 `&nbsp;` 这类写法误判为变量。需要空格或特殊字符时，优先使用十进制编码。
 
-* **替代方案**：使用十进制编码。
+| 字符 | 推荐写法 | 避免写法 |
+| :--- | :--- | :--- |
+| 空格 | `&#160;` | `&nbsp;` |
+| `<` | `&#60;` | 直接写 `<` 充当正文 |
+| `>` | `&#62;` | 直接写 `>` 充当正文 |
+| `&` | `&#38;` | `&amp;` 以外的随意拼接 |
 
-| 字符 | 推荐写法 (十进制) | 避免写法 |
-| :--- | :---------------- | :------- |
-| 空格 | `&#160;`          | `&nbsp;` |
-| <    | `&#60;`           | `<`      |
-| >    | `&#62;`           | `>`      |
-| &    | `&#38;`           | `&`      |
+## 样式与布局
 
----
-
-## 第二部分：样式与布局技巧（常见问题）
-
-### 设置纸张与页边距
-
-使用 CSS 的 `@page` 指令控制纸张。
+### 纸张与页边距
 
 ```css
-/* A4 纵向，自定义页边距 */
+/* A4 纵向 */
 @page { size: A4; margin: 2.54cm 3.18cm; }
 
 /* A3 横向 */
 @page { size: A3 landscape; margin: 2.54cm 3.28cm; }
 ```
 
-### 添加页眉与页码
-
-同样在 `@page` 中设置。
+### 页眉与页码
 
 ```css
 @page {
     size: A4;
     margin: 2.54cm 3.18cm;
-    /* 底部居中显示页码 */
     @bottom-center { content: "第 " counter(page) " 页"; font-family: SimHei; }
-    /* 右上角显示单号 */
     @top-right { content: "No.${FK_ID}"; }
 }
 ```
 
-![页码和页头](../images/打印模板/pdf模板/图片0.png)
+![页码和页眉效果](../images/打印模板/pdf模板/图片0.png)
 
-想在更多位置放置内容，请参考下图布局：
+更多页眉页脚位置可以参考下图：
 
-![更多位置](../images/打印模板/pdf模板/图片1.jpg)
+![页眉页脚位置示意](../images/打印模板/pdf模板/图片1.jpg)
 
-### 处理长文本换行
+### 长文本换行
 
-解决英文字母或数字过长导致不换行的问题。
+英文、数字或长链接可能撑破单元格。
 
-![超长文本问题](../images/打印模板/pdf模板/图片2.jpg)
+![超长文本未换行](../images/打印模板/pdf模板/图片2.jpg)
 
 ```css
 body {
@@ -149,13 +133,11 @@ body {
 }
 ```
 
-解决后效果：
+![换行处理后的效果](../images/打印模板/pdf模板/图片3.jpg)
 
-![解决超长文本](../images/打印模板/pdf模板/图片3.jpg)
+### 表格跨页
 
-### 表格跨页控制
-
-防止表格的一行内容被切分到两页。
+避免一行被拆到两页：
 
 ```css
 tr {
@@ -164,103 +146,147 @@ tr {
 }
 ```
 
-### 快速制作工具推荐
+### 可视化辅助排版
 
-如果你不擅长手写 HTML，可以使用 [UEditor 在线编辑器](https://ueditor.baidu.com/website/onlinedemo.html) 可视化编辑。
+如果不熟悉手写 HTML，可以先用 [UEditor 在线编辑器](https://ueditor.baidu.com/website/onlinedemo.html) 排出表格，再切换到源码模式，把 HTML 复制到模板 `body` 中。复制后仍要按本章规范补上字体、页边距和变量。
 
-![UEditor编辑器](../images/打印模板/pdf模板/图片4.jpg)
+![使用 UEditor 可视化编辑](../images/打印模板/pdf模板/图片4.jpg)
 
-然后点击“HTML”按钮切换到源码模式，复制源码粘贴到你的模板 `body` 中。
+![复制 HTML 源码](../images/打印模板/pdf模板/图片5.jpg)
 
-![复制源码](../images/打印模板/pdf模板/图片5.jpg)
+首页也提供了 [HTML 生成器](https://udify.app/chat/0KqdE7UhQceLvA2q)，适合先生成一版草稿，再按本规范手工修正。
 
----
+## 最小可用模板
 
-## 第三部分：数据变量与 Freemarker 语法
+下面是一份可以继续扩展的骨架：
 
-使用 `${变量名}` 的格式在 HTML 中占位。
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>打印模板</title>
+    <style type="text/css">
+        @page { size: A4; margin: 2.54cm 3.18cm; }
+        body { font-family: SimHei; word-wrap: break-word; word-break: break-all; }
+        table { width: 100%; border-collapse: collapse; }
+        td { border: 1px solid #333; padding: 6pt; }
+        tr { page-break-inside: avoid; }
+    </style>
+</head>
+<body>
+    <h2 style="text-align:center;">文档书写表单</h2>
+    <table>
+        <tr>
+            <td>姓名</td>
+            <td>${XM}</td>
+            <td>学号</td>
+            <td>${XH}</td>
+        </tr>
+        <tr>
+            <td>申请日期</td>
+            <td>${SQRQ}</td>
+            <td>申请编号</td>
+            <td>${FK_ID}</td>
+        </tr>
+    </table>
+</body>
+</html>
+```
+
+把其中的 `${XM}`、`${XH}`、`${SQRQ}` 换成你表单里的真实 ID 即可。
+
+## Freemarker 变量
+
+动态内容使用 `${变量名}` 占位。变量名来自表单控件 ID，或系统预置字段。
 
 ### 基础字段
 
-* **普通字段**：`${XM}` (假设姓名字段 ID 为 XM)
-* **申请编号**：`${FK_ID}` (系统自带)
-* **下拉/联想字段**：
-  * `${BM}`：输出选项值（Value）
-  * `${BM_TEXT}`：输出选项文本（Label）
+- 普通字段：`${XM}`，表示输出 ID 为 `XM` 的值
+- 申请编号：`${FK_ID}`，系统自带
+- 下拉或联想字段：
+  - `${BM}` 输出选项值
+  - `${BM_TEXT}` 输出选项显示文本
 
 ### 日期格式化
 
-默认输出格式为 `yyyy-mm-dd`。如需自定义，使用 `_格式` 后缀。
+日期默认输出 `yyyy-MM-dd`。需要其他格式时，在字段后追加格式后缀。
 
-| 写法              | 效果     |
-| :---------------- | :------- |
-| `${DATE_yyyy}`    | 2025     |
-| `${DATE_mm_CN}`   | 十二     |
+| 写法 | 效果示例 |
+| :--- | :--- |
+| `${DATE_yyyy}` | 2025 |
+| `${DATE_mm_CN}` | 十二 |
 | `${DATE_yyyy_CN}` | 二〇二五 |
 
-### 表格循环 (Grid)
+### 明细表循环
 
-使用 `<#list>` 标签遍历明细表数据。
+数据表格可用 `<#list>` 逐行输出。`grid_0` 需替换成实际表格 ID。
 
 ```html
 <#list grid_0 as item>
     <tr>
-        <td>${item.XH}</td> <!-- 序号 -->
-        <td>${item.XM}</td> <!-- 姓名 -->
+        <td>${item.XH}</td>
+        <td>${item.XM}</td>
     </tr>
 </#list>
 ```
 
 ### 审批历史循环
 
-遍历流程节点的办理情况。
-
 ```html
 <#list APPROVE_HISTORY as history>
     <tr>
-        <td>${history.approve_name}</td>   <!-- 环节名称 -->
-        <td>${history.approve_person}</td> <!-- 办理人 -->
-        <td>${history.approve_opinion}</td> <!-- 意见 -->
-        <td>${history.approve_result}</td>  <!-- 结果 -->
-        <td>${history.approve_date}</td>    <!-- 时间 -->
+        <td>${history.approve_name}</td>
+        <td>${history.approve_person}</td>
+        <td>${history.approve_opinion}</td>
+        <td>${history.approve_result}</td>
+        <td>${history.approve_date}</td>
     </tr>
 </#list>
 ```
 
-### 获取特定节点最后办理信息
+### 指定节点的最后一次办理信息
 
-适用于在表格固定位置显示某环节的签字。
+适合在固定位置输出某个环节的签字：
 
-* 办理人：`${节点名称_LAST.approve_person}`
-* 办理意见：`${节点名称_LAST.approve_opinion}`
-* 手写签名图片：`${节点名称_LAST.SIGNATURE_SRC}`
+- 办理人：`${节点名称_LAST.approve_person}`
+- 办理意见：`${节点名称_LAST.approve_opinion}`
+- 手写签名：`${节点名称_LAST.SIGNATURE_SRC}`
+
+节点名称必须与流程设计器中的名称一致。
 
 ### 系统预置变量
 
-| 变量名                 | 说明               |
-| :--------------------- | :----------------- |
+| 变量名 | 说明 |
+| :--- | :--- |
 | `${CURRENT_USER_NAME}` | 当前打印操作人姓名 |
-| `${CREATE_USER_NAME}`  | 表单发起人姓名     |
-| `${SYSDATE}`           | 当前系统日期       |
-| `${START_DATE}`        | 申请发起日期       |
+| `${CREATE_USER_NAME}` | 表单发起人姓名 |
+| `${SYSDATE}` | 当前系统日期 |
+| `${START_DATE}` | 申请发起日期 |
 
-### 高级用法示例
+### 其他常用写法
 
-**显示上传的图片附件：**
+输出上传的图片附件：
 
 ```html
-<img style="height:180px;width:120px" src="${uploader_0}" />
+<img style="height:180px;width:120px" src="${uploader_0}" alt="附件图片" />
 ```
 
-**日期计算（如：审批日期 + 5天）：**
+日期加 5 天：
 
 ```html
 ${(国际处审批_LAST.approve_date?date?long + 5 * 86400000)?number_to_date?string.iso}
 ```
 
----
+## 保存与上传
+
+1. 确认文件编码为 UTF-8。
+2. 将后缀改为 `.ftl`。
+3. 按 [上传打印模板](上传打印模板.md) 上传。若界面区分模板类型，选择 PDF 对应类型。
+4. 用一条测试申请导出 PDF，逐项核对中文、表格、页码和审批意见。
 
 ## 参考资源
 
-* **Freemarker 指令参考**：[http://freemarker.foofun.cn/ref_directive_if.html](http://freemarker.foofun.cn/ref_directive_if.html)
-* **示例模板**：可参考资源包中的[《境外专家短期来访审批表.ftl》](../../assets/resources/expert-approval.ftl)。
+- [Freemarker 指令参考](http://freemarker.foofun.cn/ref_directive_if.html)
+- [示例模板：境外专家短期来访审批表.ftl]({{ '/assets/resources/expert-approval.ftl' | relative_url }})
+- [上传打印模板](上传打印模板.md)

@@ -1,45 +1,70 @@
-# 网页标题（浏览器标签和页面顶部显示）
-title: 表单操作教程
-# 网页描述（可选，用于说明教程用途）
-description: 详细的配置步骤指南
+# 站点基础信息
+title: 网上办事大厅教程
+description: 面向师生与管理员的网上办事大厅操作教程，覆盖填表服务创建、表单设计、打印模板与表单显隐控制。
+lang: zh-CN
 
-# 主题（保持默认，不用改）
 theme: just-the-docs
 
+# 搜索
+search_enabled: true
 search:
-  enabled: true  # 启用搜索功能
-  
-# Set a path/url to a logo that will be displayed instead of the title
-logo: "/assets/images/just-the-docs.png"
-# Set a path/url to a favicon that will be displayed by the browser
+  heading_level: 2
+  previews: 3
+  preview_words_before: 5
+  preview_words_after: 12
+  tokenizer_separator: /[\s\-/，。、；：！？,.!?;:（）()【】\[\]"'“”]+/
+  button: false
+  focus_shortcut_key: k
+
+# 品牌与图标
+logo: "/assets/images/暹罗猫.png"
 favicon_ico: "/assets/images/favicon.ico"
 
-
-# back_to_top 按钮设置
+# 返回顶部
 back_to_top: true
 back_to_top_text: "返回顶部"
 
-# search config
-search_enabled: true
-
-# 可选：自定义链接（比如加GitHub仓库链接，不用可删）
+# 右上角辅助链接
 aux_links:
-  我的GitHub仓库:
-    - https://github.com/userAlex110/docs-tutorial  # 替换成你自己的仓库链接
+  在线教程:
+    - https://userAlex110.github.io/docs-tutorial/
+  GitHub 仓库:
+    - https://github.com/userAlex110/docs-tutorial
+aux_links_new_tab: true
 
-# 1. 禁用自动读取仓库信息的插件（避免必须配置API权限，新手首选）
+# 页脚：在 GitHub 上编辑当前页
+gh_edit_link: true
+gh_edit_link_text: "在 GitHub 上编辑此页"
+gh_edit_repository: "https://github.com/userAlex110/docs-tutorial"
+gh_edit_branch: "main"
+gh_edit_view_mode: "edit"
+
+# 提示框样式
+callouts:
+  note:
+    title: 提示
+    color: blue
+  warning:
+    title: 注意
+    color: red
+  important:
+    title: 重要
+    color: yellow
+  highlight:
+    title: 说明
+    color: purple
+
 plugins:
-  - jekyll-redirect-from  # 保留模板必要插件
-  - jekyll-seo-tag        # 保留SEO插件
-  # 注释/删除 jekyll-github-metadata，或直接不写它，默认禁用
+  - jekyll-redirect-from
+  - jekyll-seo-tag
 
-# 2. 配置网页基础路径（必须和你的仓库名一致）
-url: https://userAlex110.github.io  # 你的GitHub Pages根域名（固定格式）
-baseurl: "/docs-tutorial"           # 你的仓库名（之前创建的仓库名，必须加斜杠）
+url: https://userAlex110.github.io
+baseurl: "/docs-tutorial"
 nav_expand: true
 
-# 排除文件（不参与构建）
 exclude:
+  - README.md
+  - LICENSE
   - CLAUDE.md
   - vendor
   - .bundle
