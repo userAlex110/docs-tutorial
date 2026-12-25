@@ -1,0 +1,18 @@
+# 让 VS Code、Cursor 等编辑器在各系统上都保存为 LF
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd,ps1}]
+end_of_line = crlf
+
+[*.{png,jpg,jpeg,gif,ico,webp,pdf,zip}]
+insert_final_newline = false
+trim_trailing_whitespace = false

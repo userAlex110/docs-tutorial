@@ -82,6 +82,7 @@ bundle exec jekyll serve
 - 截图放在 `docs/images/对应主题/`，文件名能看出步骤顺序
 - 控件名称、控件 ID、流程节点名称在全站保持一致
 - 新增页面后，同步更新首页学习路径和本 README 的目录表
+- 文本文件统一使用 LF 换行。规则写在 [`.gitattributes`](./.gitattributes) 和 [`.editorconfig`](./.editorconfig) 中，Windows、macOS、Linux 共用同一套约定
 
 ## 相关链接
 
